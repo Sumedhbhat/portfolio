@@ -11,6 +11,7 @@ export const profileSchema = z.strictObject({
   location: requiredText,
   phone: requiredText,
   email: z.email(),
+  portfolioUrl: z.httpUrl(),
   github: z.url(),
   githubLabel: requiredText,
   linkedin: z.url(),
