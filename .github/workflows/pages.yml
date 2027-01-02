@@ -26,7 +26,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Shared résumé edits also match data/**. Respect the configured Pages source.
+  source:
+    runs-on: ubuntu-latest
+    permissions:
+      pages: read
+    outputs:
+      build_type: ${{ steps.pages.outputs.build_type }}
+    steps:
+      - id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          build_type=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
+          echo "build_type=$build_type" >> "$GITHUB_OUTPUT"
+
   deploy:
+    needs: source
+    if: needs.source.outputs.build_type == 'workflow'
     name: Publish HTML report
     runs-on: ubuntu-latest
     timeout-minutes: 5
